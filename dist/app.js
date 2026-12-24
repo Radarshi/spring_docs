@@ -1,6 +1,9 @@
 import icons from './assets/icons.js'
 import {landscape,drawSprite} from './world.js'
-import {groups,lessons} from './lessons.js'
+import {groups,groupOrder,lessons,groupIcons,playgroundFor} from './catalog.js'
+import {startLab} from './playground.js'
+import {showIndex} from './reference.js'
+import {practice,overview,compare} from './study.js'
 
 const $=s=>document.querySelector(s)
 const all=s=>Array.from(document.querySelectorAll(s))
@@ -17,6 +20,8 @@ const scene=$('#scene'), sky=$('#sky'), tooltip=$('#hover'), modal=$('#library')
 const night=()=>document.documentElement.dataset.theme==='dark'
 let topic,trace,islands,coords,step=0,tab='explain',answer=-1,playing=false,timer,toastTimer,packetMotion
 let expanded=false,unfold=false
+let leaveView=()=>{},route='',lastTopic=lessons[0].id
+const helpers={ico,rich,esc,night,save,readSet,highlight,notice,lessons}
 all('[data-ico]').forEach(el=>el.insertAdjacentHTML('afterbegin',ico(el.dataset.ico)))
 function notice(text){
   clearTimeout(toastTimer)
@@ -25,14 +30,22 @@ function notice(text){
   toastTimer=setTimeout(()=>$('#toast').hidden=true,2300)
 }
 function navigation(){
-  $('#tree').innerHTML=groups.map((name,i)=>'<section class="group"><button aria-expanded="true">'+name+ico('chevron-down')+'</button><div>'+
-    lessons.filter(l=>l.group===i).map(l=>'<a href="#'+l.id+'" data-link="'+l.id+'">'+ico(l.icon)+esc(l.title)+'</a>').join('')+'</div></section>').join('')
-  all('.group>button').forEach(btn=>btn.onclick=()=>btn.setAttribute('aria-expanded',btn.getAttribute('aria-expanded')==='false'))
+  $('#tree').innerHTML='<div class="treeHead">Topics</div>'+groupOrder.map(i=>{
+    const name=groups[i]
+    const children=lessons.filter(l=>l.group===i)
+    return '<section class="group"><button aria-expanded="false">'+ico(groupIcons[i])+'<span>'+name+'</span><small>'+children.length+'</small>'+ico('chevron-down')+'</button><div>'+
+      children.map(l=>'<a href="#'+l.id+'" data-link="'+l.id+'">'+esc(l.title)+'</a>').join('')+'</div></section>'
+  }).join('')
+  all('.group>button').forEach(btn=>btn.onclick=()=>{
+    const open=btn.getAttribute('aria-expanded')==='false'
+    all('.group>button').forEach(el=>el.setAttribute('aria-expanded',el===btn&&open))
+    btn.scrollIntoView({block:'nearest'})
+  })
 }
 function sync(){
   for(const el of all('[data-link]')){
     const id=el.dataset.link
-    el.setAttribute('aria-current',id===topic.id?'page':'false')
+    el.setAttribute('aria-current',!route&&id===topic.id?'page':'false')
     el.querySelector('.done')?.remove()
     if(done.has(id))el.insertAdjacentHTML('beforeend',ico('check').replace('ico','ico done'))
   }
@@ -54,22 +67,40 @@ function toggle(set,key){
 $('#save').onclick=()=>{toggle(saved,'saved');notice(saved.has(topic.id)?'Topic saved':'Removed from saved')}
 $('#complete').onclick=()=>toggle(done,'done')
 function openTopic(){
-  topic=topicById(location.hash.slice(1))||lessons[0]
+  if(expanded)fullscreen()
+  if(playing)stop()
+  leaveView()
+  leaveView=()=>{}
+  const [slug,param]=location.hash.slice(1).split('/')
+  route=['playground','packages'].includes(slug)?slug:''
+  topic=topicById(slug)||topicById(lastTopic)
+  $('#lesson').hidden=!!route
+  $('#extra').hidden=!route
+  $('#extra').replaceChildren()
+  for(const el of all('[data-route],[data-explore]'))el.classList.toggle('selected',(el.dataset.route||'')===route)
+  sync()
+  window.scrollTo(0,0)
+  if(route){
+    document.title=(route==='packages'?'Packages':'Playground')+' · SpringScope'
+    leaveView=(route==='packages'?showIndex:startLab)($('#extra'),param,helpers)
+    return
+  }
+  lastTopic=topic.id
   document.title=topic.title+' · SpringScope'
   $('#category').textContent=groups[topic.group]
   $('h1').textContent=topic.title
   $('#summary').textContent=topic.summary
   $('#docs').href=topic.doc
+  $('#tryLab').href='#playground/'+playgroundFor(topic)
   const following=lessons[(lessons.indexOf(topic)+1)%lessons.length]
   $('#following').textContent='Next · '+following.title
   $('#following').href='#'+following.id
   $('#scenario').innerHTML=topic.options.map((name,i)=>'<option value="'+i+'">'+esc(name)+'</option>').join('')
   const active=$('[data-link="'+topic.id+'"]')
-  active.closest('.group').querySelector('button').setAttribute('aria-expanded','true')
-  sync()
+  all('.group>button').forEach(el=>el.setAttribute('aria-expanded',el.parentNode.contains(active)))
   active.scrollIntoView({block:'nearest'})
   answer=-1
-  tab='explain'
+  tab='overview'
   unfold=false
   buildTrace()
   window.scrollTo(0,0)
@@ -100,7 +131,7 @@ function buildTrace(){
       stop()
       const current=trace[step].node===i
       const target=current?step:node.index
-      if(tab==='quiz')tab='explain'
+      if(tab!=='code')tab='explain'
       move(target)
       if(e.pointerType==='touch' || e.pointerType==='pen')showHint(i)
     }
@@ -113,10 +144,10 @@ function buildTrace(){
   })
   step=0
   layout()
-  move(0)
+  move(0,true)
 }
 function layout(){
-  if(!topic)return
+  if(!topic||route)return
   hideHint()
   packetMotion?.cancel()
   landscape(sky,night(),topic.group)
@@ -180,7 +211,8 @@ function sendPacket(from,to) {
   positions[0].opacity=positions.at(-1).opacity=0
   packetMotion=$('#packet').animate(positions,{duration:Math.min(950,650/Number($('#rate').value)),easing:'ease-in-out'})
 }
-function move(i){
+function move(i,initial=false){
+  if(!initial&&tab!=='code')tab='explain'
   hideHint()
   const before=trace[step].node
   step=Math.max(0,Math.min(trace.length-1,i))
@@ -221,7 +253,7 @@ function schedule(){
 }
 function play(){
   if(playing)return stop()
-  if(tab==='quiz'){tab='explain';content()}
+  if(tab!=='code'){tab='explain';content()}
   if(step===trace.length-1)move(0)
   playing=true
   player()
@@ -233,7 +265,7 @@ $('#next').onclick=()=>{stop();move(step+1)}
 $('#reset').onclick=()=>{stop();move(0)}
 $('#rate').onchange=()=>{$('#speed').textContent=$('#rate').value+'×';schedule()}
 $('#rate').onchange()
-$('#scenario').onchange=()=>{if(tab==='quiz')tab='explain';buildTrace()}
+$('#scenario').onchange=()=>{buildTrace()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 function fullscreen(){
   expanded=!expanded
@@ -250,7 +282,8 @@ $('#expand').onclick=fullscreen
 function theme(){
   $('#mode').innerHTML=ico(night()?'sun':'moon')
   setTitle($('#mode'),night()?'Switch to light mode':'Switch to dark mode')
-  if(topic)landscape(sky,night(),topic.group)
+  if(topic&&!route)landscape(sky,night(),topic.group)
+  if(route)window.dispatchEvent(new Event('scope-theme'))
 }
 $('#mode').onclick=()=>{
   document.documentElement.dataset.theme=night()?'light':'dark'
@@ -273,11 +306,17 @@ function content(){
   })
   const output=$('#content'), current=trace[step]
   const title='<div class="stepTitle"><span class="badge">Step '+(step+1)+'</span><h2>'+esc(current.headline)+'</h2></div>'
-  if(tab==='explain'){
+  const variant=Number($('#scenario').value)
+  if(tab==='overview'){
+    overview(output,topic,variant,helpers,()=>{ $('#scenario').value=String(1-variant);buildTrace() })
+  }else if(tab==='explain'){
     output.innerHTML=title+'<p>'+rich(current.body)+'</p><details '+(unfold?'open':'')+'><summary>'+ico('lightbulb')+'Under the hood'+ico('chevron-down')+'</summary><p>'+rich(current.detail)+'</p></details>'
-    $('details').ontoggle=e=>{if(e.target.isConnected)unfold=e.target.open}
+    $('#content details').ontoggle=e=>{if(e.target.isConnected)unfold=e.target.open}
+    output.insertAdjacentHTML('beforeend','<div class="stepLinks"><button id="viewStepCode">'+ico('code-xml')+'View code for this step</button><a href="#playground/'+playgroundFor(topic)+'">'+ico('flask-conical')+'Open playground</a></div>')
+    $('#viewStepCode').onclick=()=>$('[data-tab="code"]').click()
   }else if(tab==='code'){
     output.innerHTML=title+'<div class="codeBox"><div>'+esc(current.file)+' · '+esc(islands[current.node].name)+'<button id="copy">'+ico('copy')+'Copy</button></div><pre tabindex="0">'+highlight(current.code)+'</pre></div>'
+    compare(output,topic,variant,step,helpers)
     $('#copy').onclick=async()=>{
       const code=current.code
       stop()
@@ -297,11 +336,12 @@ function content(){
     all('.answers button').forEach((b,i)=>b.onclick=()=>{
       answer=i;content();all('.answers button')[i].focus({preventScroll:true})
     })
+    practice(output,topic,variant,trace,helpers)
   }
 }
 all('[data-tab]').forEach(b=>b.onclick=()=>{
   tab=b.dataset.tab
-  if(tab==='quiz')stop()
+  if(['overview','quiz','code'].includes(tab))stop()
   content()
 })
 const glossary=[
@@ -332,8 +372,10 @@ const glossary=[
   ['Singleton','The default scope, sharing one instance per bean definition in a Spring container.','scopes'],
   ['Transaction','A boundary around work that can commit or roll back as a unit.','transactions']
 ]
+for(const l of lessons)if(l.term&&!glossary.some(([term])=>term.toLowerCase()===l.term[0].toLowerCase()))glossary.push([...l.term,l.id])
+glossary.sort((a,b)=>a[0].localeCompare(b[0]))
 let libraryMode
-const searchIndex=lessons.map(l=>[l.title,l.summary,groups[l.group],...l.options.flatMap((_,i)=>l.steps(i).map(s=>[s.name,s.headline,s.body,s.detail,s.code].join(' ')))].join(' ').toLowerCase())
+const searchIndex=lessons.map(l=>[l.title,l.id,l.summary,l.overview,l.mechanism,l.pitfall,l.term?.join(' '),groups[l.group],...l.options.flatMap((_,i)=>l.steps(i).map(s=>[s.name,s.headline,s.body,s.detail,s.code].join(' ')))].join(' ').toLowerCase())
 function results(){
   const q=$('#query').value.trim().toLowerCase()
   let items
@@ -388,7 +430,12 @@ document.addEventListener('click',e=>{
   if(document.body.classList.contains('menuOpen'))menu(false)
   if(a.hash==='#'+topic.id)window.scrollTo(0,0)
 })
-$('[data-explore]').onclick=()=>window.scrollTo(0,0)
+$('[data-explore]').onclick=()=>{if(route)location.hash=lastTopic;else if(matchMedia('(max-width:1050px)').matches)menu(true);else window.scrollTo(0,0)}
+all('[data-route]').forEach(btn=>btn.onclick=()=>{
+  if(document.body.classList.contains('menuOpen'))menu(false)
+  if(route===btn.dataset.route)window.scrollTo(0,0)
+  else location.hash=btn.dataset.route
+})
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!expanded){e.preventDefault();library('search');return}
   if(modal.open)return
@@ -398,7 +445,7 @@ document.addEventListener('keydown',e=>{
     else if(document.body.classList.contains('menuOpen'))menu(false)
     return
   }
-  if(e.altKey||e.metaKey||e.ctrlKey||e.target.matches('input,select')||document.body.classList.contains('menuOpen'))return
+  if(route||e.altKey||e.metaKey||e.ctrlKey||e.target.matches('input,select,textarea')||document.body.classList.contains('menuOpen'))return
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();stop();move(step+(e.key==='ArrowRight'?1:-1))
   }

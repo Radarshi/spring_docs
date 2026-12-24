@@ -33,6 +33,7 @@ function painter(canvas, w, h) {
   return {rect,oval,poly,ctx}
 }
 export function landscape(canvas,night,season) {
+  season=[0,1,2,3,4,5,6,7,8,6,4,2][season]??0
   const width=canvas.offsetWidth, height=canvas.offsetHeight
   if(!width||!height) return
   const scale=Math.max(1.8, Math.min(2.8,width/468))
@@ -42,7 +43,10 @@ export function landscape(canvas,night,season) {
   const gradient=ctx.createLinearGradient(0,0,0,h*.86)
   const sky=night?['#1a2351','#4c4783','#e98a8d']: [
     ['#88d6fb','#c7f0fc','#fff9d9'],['#9edfee','#dbf7ea','#fff7cb'],
-    ['#fdc28d','#ffdfb5','#fff3cb'],['#afaef1','#f2d7f6','#ffebd5']
+    ['#fdc28d','#ffdfb5','#fff3cb'],['#afaef1','#f2d7f6','#ffebd5'],
+    ['#7fcfea','#c2effc','#fff6dd'],['#f8afaa','#ffded6','#ffefaf'],
+    ['#61d2cc','#adf2df','#fff2bc'],['#a49dff','#e1c7ff','#fbf0e6'],
+    ['#87beed','#dfedff','#faf4d6']
   ][season]
   sky.forEach((c,i)=>gradient.addColorStop(i/2,c))
   rect(0,0,w,h,gradient)
@@ -68,7 +72,12 @@ export function landscape(canvas,night,season) {
     [['#badfeb','#98d1df','#78bfc8','#68b6ae','#499c8c','#357f76','#215f59'],
     ['#c6dfca','#abdbbd','#91c8ad','#78b199','#589e7d','#317f61','#24604d'],
     ['#f5c19f','#d5a594','#bd9192','#a37576','#975b53','#853f41','#682c43'],
-    ['#ccbdea','#aba5de','#908eca','#757bb3','#62609c','#4f4781','#38366d']][season]
+    ['#ccbdea','#aba5de','#908eca','#757bb3','#62609c','#4f4781','#38366d'],
+    ['#b9d3ee','#95bed9','#7badcb','#6599ba','#498eb2','#287a95','#205975'],
+    ['#ffd6a8','#e4aa8d','#cf8b7a','#ac6e78','#93506f','#703e63','#50284e'],
+    ['#cdebbe','#a6dbb4','#83cab2','#64b297','#398e85','#24736b','#205254'],
+    ['#cec1ff','#b093f0','#9583da','#8573b5','#7358a0','#633d82','#3b3269'],
+    ['#c0d9f5','#99bbde','#7faab7','#6f96aa','#597497','#3a5384','#253c68']][season]
   // Distant broken ridges receding into a central valley.
   for(let i=0;i<3;i++) {
     let n=0
@@ -119,6 +128,7 @@ export function landscape(canvas,night,season) {
 
 const ink='#192b37', pale='#fff3d4'
 export function drawSprite(canvas, type, seed, season=0, bare=false) {
+  season=[0,1,2,3,0,2,1,3,0,1,0,2][season]??0
   const {rect:r,oval:o,poly:p,ctx}=painter(canvas,68,70)
   const rand=randomSource(seed*89+701)
   function box(x,y,w,h,c,edge=ink){
@@ -260,7 +270,26 @@ export function drawSprite(canvas, type, seed, season=0, bare=false) {
     p(ink,29,8,54,8,50,16,54,25,29,25);p('#ed6240',31,10,51,10,47,16,51,23,31,23)
     r(31,10,19,2,'#ffae50');r(36,15,6,2,pale);r(38,13,2,6,pale)
   }
-  const tiles={monitor,tower,gears,book,db,chest,sprout,envelope,portal,scroll,flag}
+  function pip(){
+    r(33,6,3,10,ink)
+    box(31,3,7,7,'#fca631')
+    box(21,28,26,12,'#8bb6d0')
+    box(16,13,36,20,'#f5f9ff')
+    r(18,23,32,7,'#b7dbe1')
+    box(20,16,28,14,'#184563')
+    for(const x of [25,40]){r(x,20,3,5,'#7bfce9');r(x,20,3,1,'white')}
+    r(32,25,4,1,'#7bfce9');r(31,24,1,1,'#7bfce9');r(36,24,1,1,'#7bfce9')
+    box(12,19,6,10,'#ffa021');box(50,19,6,10,'#ffa021')
+    r(26,33,16,5,'#ecf9fc');r(32,34,5,3,'#24b78a')
+    box(21,38,10,5,'#6879a2');box(37,38,10,5,'#6879a2')
+  }
+  function star(){
+    p(ink,34,4,40,15,55,18,44,29,47,42,34,36,21,42,24,29,13,18,28,15)
+    p('#ffc139',34,8,39,17,51,19,42,28,44,39,34,33,24,39,26,28,17,19,30,17)
+    p('#fff986',34,8,35,16,29,19,19,20,30,17)
+    r(28,22,2,5,ink);r(38,22,2,5,ink);r(32,28,4,1,ink)
+  }
+  const tiles={monitor,tower,gears,book,db,chest,sprout,envelope,portal,scroll,flag,pip,star}
   tiles[type]()
 }
 

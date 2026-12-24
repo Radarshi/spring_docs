@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore 13 Spring Boot concepts in interactive pixel-art diagrams. Run a request, inspect Java code and experiment with different outcomes.">
+<meta name="description" content="Explore Spring, SOLID, design patterns, AI and microservices with interactive pixel-art lessons, a hands-on playground and a Java package explorer.">
 <title>SpringScope · Interactive Spring Boot</title>
 <link rel="icon" href="leaf.svg">
 <link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="learning.css">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('scope-theme')||'light'}catch{}</script>
 <script type="module" src="app.js"></script>
 </head>
@@ -17,10 +18,13 @@
   <a class="brand" href="#request-lifecycle"><img src="leaf.svg" width="39" height="39" alt="">SpringScope</a>
   <nav aria-label="Main">
     <button class="selected" data-explore data-ico="compass">Explore</button>
+    <button data-route="playground" data-ico="flask-conical">Playground</button>
+    <button data-route="packages" data-ico="boxes">Packages</button>
     <button data-library="glossary" data-ico="book-open">Glossary</button>
-    <button data-library="saved" data-ico="bookmark">Saved</button>
+    <button data-library="saved" data-ico="bookmark" title="Saved topics" aria-label="Saved topics"></button>
   </nav>
   <div class="tools">
+    <button class="icon miniLab" data-route="playground" data-ico="flask-conical" title="Playground" aria-label="Playground"></button>
     <button id="search" aria-label="Search topics" data-library="search" data-ico="search"><span>Search topics...</span><kbd>Ctrl K</kbd></button>
     <button id="mode" class="icon" aria-label="Dark mode"></button>
   </div>
@@ -28,14 +32,17 @@
 <div id="scrim" hidden></div>
 <aside aria-label="Topic navigation">
   <div class="mobile menutop"><strong>Topics</strong><button class="icon" id="dismiss" aria-label="Close menu" data-ico="x"></button></div>
-  <div class="mobile libraries"><button data-library="glossary" data-ico="book-open">Glossary</button><button data-library="saved" data-ico="bookmark">Saved</button></div>
+  <div class="mobile libraries">
+    <button data-route="playground" data-ico="flask-conical">Playground</button><button data-route="packages" data-ico="boxes">Packages</button>
+    <button data-library="glossary" data-ico="book-open">Glossary</button><button data-library="saved" data-ico="bookmark">Saved</button>
+  </div>
   <div id="tree"></div>
   <div id="progress"></div>
 </aside>
 <main>
- <article>
-  <div class="crumbs"><span data-ico="layers">Spring Boot</span><i data-ico="chevron-right"></i><span id="category"></span></div>
-  <div class="headline"><h1></h1><button id="save" class="icon" aria-label="Save topic" data-ico="bookmark"></button></div>
+ <article id="lesson">
+  <div class="crumbs"><span data-ico="layers">Explore</span><i data-ico="chevron-right"></i><span id="category"></span></div>
+  <div class="headline"><h1></h1><div class="actions"><a id="tryLab" data-ico="flask-conical">Try in playground</a><button id="save" class="icon" aria-label="Save topic" data-ico="bookmark"></button></div></div>
   <p id="summary"></p>
   <section id="simulation" aria-label="Interactive visualization">
    <div id="scene">
@@ -67,14 +74,16 @@
    <div id="caption"></div>
   </section>
   <div class="tabs">
-   <button data-tab="explain" data-ico="book-open">Explanation</button>
+   <button data-tab="overview" data-ico="book-open">Overview</button>
+   <button data-tab="explain" data-ico="list-ordered">Steps</button>
    <button data-tab="code" data-ico="code-xml">Code</button>
-   <button data-tab="quiz" data-ico="circle-question-mark">Quick quiz</button>
+   <button data-tab="quiz" data-ico="trophy">Practice</button>
    <button id="complete"></button>
   </div>
   <section id="content" aria-live="polite"></section>
-  <footer><a id="docs" target="_blank" rel="noopener" data-ico="external-link">Spring reference</a><a id="following"></a></footer>
+  <footer><a id="docs" target="_blank" rel="noopener" data-ico="external-link">Further reading</a><a id="following"></a></footer>
  </article>
+ <section id="extra" hidden></section>
 </main>
 <dialog id="library" aria-labelledby="modalTitle">
   <div class="modalTop"><h2 id="modalTitle"></h2><button class="icon" id="close" aria-label="Close dialog" data-ico="x"></button></div>
