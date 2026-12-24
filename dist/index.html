@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore 13 Spring Boot concepts in interactive pixel-art diagrams. Run a request, inspect Java code and experiment with different outcomes.">
+<title>SpringScope · Interactive Spring Boot</title>
+<link rel="icon" href="leaf.svg">
+<link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('scope-theme')||'light'}catch{}</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <button id="menu" class="icon mobile" aria-label="Open topics" data-ico="menu"></button>
+  <a class="brand" href="#request-lifecycle"><img src="leaf.svg" width="39" height="39" alt="">SpringScope</a>
+  <nav aria-label="Main">
+    <button class="selected" data-explore data-ico="compass">Explore</button>
+    <button data-library="glossary" data-ico="book-open">Glossary</button>
+    <button data-library="saved" data-ico="bookmark">Saved</button>
+  </nav>
+  <div class="tools">
+    <button id="search" aria-label="Search topics" data-library="search" data-ico="search"><span>Search topics...</span><kbd>Ctrl K</kbd></button>
+    <button id="mode" class="icon" aria-label="Dark mode"></button>
+  </div>
+</header>
+<div id="scrim" hidden></div>
+<aside aria-label="Topic navigation">
+  <div class="mobile menutop"><strong>Topics</strong><button class="icon" id="dismiss" aria-label="Close menu" data-ico="x"></button></div>
+  <div class="mobile libraries"><button data-library="glossary" data-ico="book-open">Glossary</button><button data-library="saved" data-ico="bookmark">Saved</button></div>
+  <div id="tree"></div>
+  <div id="progress"></div>
+</aside>
+<main>
+ <article>
+  <div class="crumbs"><span data-ico="layers">Spring Boot</span><i data-ico="chevron-right"></i><span id="category"></span></div>
+  <div class="headline"><h1></h1><button id="save" class="icon" aria-label="Save topic" data-ico="bookmark"></button></div>
+  <p id="summary"></p>
+  <section id="simulation" aria-label="Interactive visualization">
+   <div id="scene">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <svg id="paths" width="100%" height="100%" aria-hidden="true"></svg>
+    <div id="glints"></div>
+    <div id="nodes"></div>
+    <div id="packet"></div>
+    <div id="liveStep" hidden><span></span><i></i></div>
+    <div class="overlay">
+      <div class="selectWrap scenario">
+        <span id="choice"></span><i data-ico="chevron-down"></i>
+        <select aria-label="Change scenario" id="scenario"></select>
+      </div>
+      <button class="icon" id="expand" aria-label="Expand visualization" data-ico="maximize"></button>
+    </div>
+    <div id="hover" role="tooltip" hidden></div>
+   </div>
+   <div class="player">
+    <button id="play" class="solid"></button>
+    <button id="prev" class="icon" title="Previous step (Left)" aria-label="Previous step" data-ico="step-back"></button>
+    <button id="next" class="icon" title="Next step (Right)" aria-label="Next step" data-ico="step-forward"></button>
+    <button id="reset" class="icon" aria-label="Restart flow" title="Restart flow" data-ico="rotate-ccw"></button>
+    <div class="selectWrap rate"><span id="speed"></span><i data-ico="chevron-down"></i>
+     <select id="rate" aria-label="Playback speed"><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    </div>
+    <div class="track"><span id="counter"></span><div id="steps"></div></div>
+   </div>
+   <div id="caption"></div>
+  </section>
+  <div class="tabs">
+   <button data-tab="explain" data-ico="book-open">Explanation</button>
+   <button data-tab="code" data-ico="code-xml">Code</button>
+   <button data-tab="quiz" data-ico="circle-question-mark">Quick quiz</button>
+   <button id="complete"></button>
+  </div>
+  <section id="content" aria-live="polite"></section>
+  <footer><a id="docs" target="_blank" rel="noopener" data-ico="external-link">Spring reference</a><a id="following"></a></footer>
+ </article>
+</main>
+<dialog id="library" aria-labelledby="modalTitle">
+  <div class="modalTop"><h2 id="modalTitle"></h2><button class="icon" id="close" aria-label="Close dialog" data-ico="x"></button></div>
+  <label class="field" data-ico="search"><input id="query" type="search" placeholder="Search topics..." autocomplete="off" aria-label="Search"></label>
+  <div id="results"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Please enable JavaScript to explore the visualizations.</noscript>
+</body>
+</html>
